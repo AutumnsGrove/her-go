@@ -140,6 +140,7 @@ type unitData struct {
 //   - StartLimitBurst=5 in 10min: prevents infinite crash loops
 //   - WatchdogSec=120: systemd restarts if bot doesn't ping every 2min
 //   - TimeoutStartSec=240: the first start after a boot can exceed systemd's 90s default
+//   - MemoryHigh=256M / MemoryMax=384M: house standard 2.17 (her-go#110), measured peak ~142 MiB
 //   - RestartSec=10: wait 10s between restart attempts
 //   - StandardOutput/Error=append: logs go to rotating files in logs/
 const unitTemplate = `[Unit]
@@ -161,6 +162,12 @@ ExecStart={{.BinaryPath}} run
 # we could have called healthy was reported as a failure by the post-boot check). 240s leaves room
 # for a slow boot without hiding a wedged one: WatchdogSec still catches a hang once READY=1 lands.
 TimeoutStartSec=240
+
+# House standard 2.17 (her-go#110): the 2 GB potato cannot absorb a runaway bot or its Piper TTS
+# sidecar (a ~120 MB onnxruntime arena). The measured peak is ~142 MiB (homelab/docs/her-go.md);
+# 256M throttles first and 384M is the ceiling, so a leak takes Mira down and not the box.
+MemoryHigh=256M
+MemoryMax=384M
 
 # Restart policy: always restart on failure, including panics (exit code 2).
 # This prevents single crashes from causing extended downtime.
