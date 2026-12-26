@@ -83,15 +83,15 @@ Mira uses a mix of agents (autonomous LLM loops with their own decision-making) 
 
 | Role | Type | Model | Via | When it runs |
 |---|---|---|---|---|
-| **driver** | agent | DeepSeek V4.1 Flash 1017 (`deepseek/deepseek-v4.1-flash-1017`) | OpenRouter → DeepInfra/Morph | every turn (foreground) |
-| **memory** | agent | DeepSeek V4.1 Flash 1017 (`deepseek/deepseek-v4.1-flash-1017`) | OpenRouter → Morph/DeepInfra | after each reply (background) |
-| **mood** | agent | DeepSeek V4.1 Flash 1017 (`deepseek/deepseek-v4.1-flash-1017`) | OpenRouter → Morph/DeepInfra | after memory (background) |
-| **introspection** | agent | DeepSeek V4.1 Flash 1017 (`deepseek/deepseek-v4.1-flash-1017`) | OpenRouter → Morph/DeepInfra | after mood (background) |
-| **dream** | agent | DeepSeek V4.1 Flash 1017 (`deepseek/deepseek-v4.1-flash-1017`) | OpenRouter → Morph/DeepInfra | nightly dream cycle (04:00 local) |
-| **persona** | agent | DeepSeek V4.1 Flash 1017 (`deepseek/deepseek-v4.1-flash-1017`) | OpenRouter → Morph/DeepInfra | nightly dream cycle (after dream) |
+| **driver** | agent | DeepSeek V4.1 Flash 1214 (`deepseek/deepseek-v4.1-flash-1214`) | OpenRouter → DeepInfra/Morph | every turn (foreground) |
+| **memory** | agent | DeepSeek V4.1 Flash 1214 (`deepseek/deepseek-v4.1-flash-1214`) | OpenRouter → Morph/DeepInfra | after each reply (background) |
+| **mood** | agent | DeepSeek V4.1 Flash 1214 (`deepseek/deepseek-v4.1-flash-1214`) | OpenRouter → Morph/DeepInfra | after memory (background) |
+| **introspection** | agent | DeepSeek V4.1 Flash 1214 (`deepseek/deepseek-v4.1-flash-1214`) | OpenRouter → Morph/DeepInfra | after mood (background) |
+| **dream** | agent | DeepSeek V4.1 Flash 1214 (`deepseek/deepseek-v4.1-flash-1214`) | OpenRouter → Morph/DeepInfra | nightly dream cycle (04:00 local) |
+| **persona** | agent | DeepSeek V4.1 Flash 1214 (`deepseek/deepseek-v4.1-flash-1214`) | OpenRouter → Morph/DeepInfra | nightly dream cycle (after dream) |
 | reply | tool LLM | MiMo V2.6 Pro (`xiaomi/mimo-v2.6-pro`) | OpenRouter → xiaomi/fp8 | called by driver via the `reply` tool |
 | classifier | tool LLM | Gemini 3.1 Flash Lite (`google/gemini-3.1-flash-lite`) | OpenRouter | called by memory + mood to gate writes (fail-open) |
-| vision | tool LLM | DeepSeek V4.1 Flash 1017 (`deepseek/deepseek-v4.1-flash-1017`) | OpenRouter → DeepInfra/Morph | called by driver via `view_image` |
+| vision | tool LLM | DeepSeek V4.1 Flash 1214 (`deepseek/deepseek-v4.1-flash-1214`) | OpenRouter → DeepInfra/Morph | called by driver via `view_image` |
 | embeddings | remote | Perplexity pplx-embed (`perplexity/pplx-embed-v1-0.6b`, 1024-dim) | OpenRouter | semantic dedup for memories + moods |
 | STT | local | Parakeet | Local | voice memo → text |
 | TTS | local | Piper (or OpenRouter / ElevenLabs, config) | Local by default | text → voice reply |
@@ -316,10 +316,10 @@ That's it. The defaults for everything else (models, thresholds, etc.) are alrea
 Mira uses different models for different jobs. Replies come from MiMo v2.6 Pro (its voice is the one that was tuned); the driver and every background agent run on DeepSeek V4.1 Flash, pinned to `deepinfra/fp8` with `morph/fp8` as spillover. Both routes cache heavily — watch `cache_read_tokens` in the metrics table if cost moves. You can change these if you want different cost/quality tradeoffs:
 
 - **`chat.model`** — Generates the natural-language replies you see in Telegram (default: `xiaomi/mimo-v2.6-pro`)
-- **`driver.model`** — Orchestrates each turn, decides when to think/search/recall/reply (default: `deepseek/deepseek-v4.1-flash-1017`)
-- **`memory_agent.model`** — Extracts facts in the background after each reply (default: `deepseek/deepseek-v4.1-flash-1017`)
+- **`driver.model`** — Orchestrates each turn, decides when to think/search/recall/reply (default: `deepseek/deepseek-v4.1-flash-1214`)
+- **`memory_agent.model`** — Extracts facts in the background after each reply (default: `deepseek/deepseek-v4.1-flash-1214`)
 - **`classifier.model`** — Fast safety gate for memory/mood writes (default: `google/gemini-3.1-flash-lite`)
-- **`vision.model`** — Describes images (default: `deepseek/deepseek-v4.1-flash-1017`)
+- **`vision.model`** — Describes images (default: `deepseek/deepseek-v4.1-flash-1214`)
 
 The other agents (`mood_agent`, `introspection_agent`, `dream_agent`, `persona_agent`) fall back to the memory agent model if you don't specify them explicitly.
 
